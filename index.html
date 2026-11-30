@@ -821,8 +821,9 @@ function propertiesHTML(){const act=S.activeProp;
 IC.sun='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
 IC.moon='<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
 const THEME=()=>ls.get(':theme')||'light';
-function applyTheme(v){document.documentElement.setAttribute('data-theme',v);document.querySelector('meta[name=theme-color]')?.setAttribute('content',v==='dark'?'#121318':'#121318')}
-applyTheme(THEME());
+const WIDE=matchMedia('(min-width: 901px)');
+function applyTheme(v){if(WIDE.matches)v='light';document.documentElement.setAttribute('data-theme',v);document.querySelector('meta[name=theme-color]')?.setAttribute('content',v==='dark'?'#121318':'#121318')}
+applyTheme(THEME());try{WIDE.addEventListener('change',()=>applyTheme(THEME()))}catch(e){}
 const thmHTML=()=>`<div class="thm" role="group" aria-label="Theme"><button data-a="theme" data-v="light" class="${THEME()==='light'?'on':''}" aria-label="Light theme" aria-pressed="${THEME()==='light'}">${IC.sun}</button><button data-a="theme" data-v="dark" class="${THEME()==='dark'?'on':''}" aria-label="Dark theme" aria-pressed="${THEME()==='dark'}">${IC.moon}</button></div>`;
 let teamDB=null,teamEdit=false,teamAt=+S.teamAt||0,teamT=0,teamBusy=false,teamAgain=false,teamErr=false;
 const capRaw=n=>(window.claude&&typeof claude.use==='function')?Promise.resolve(claude.use(n)).catch(()=>null):Promise.resolve(null);
@@ -851,8 +852,7 @@ function soonToast(){toast('Fit-out progress is coming soon — site updates, dr
 function sideHTML(r){const a=k=>r===k?' class="on"':'',L=(k,ic,t,c)=>`<a href="#${k}"${a(k)} title="${t}">${ic}<span class="t">${t}</span>${c!=null?`<span class="cnt">${c}</span>`:''}</a>`;
  return `<div class="logo">${MARK}<span class="brand"><b class="wm2">Steer<em>X</em><i>Hub</i></b><small>${esc(activeP()?activeP().name:'Fit-out & budget')}</small></span><button class="ib colbtn" data-a="mini" title="Collapse / expand menu">${IC.side}</button></div>
  <nav class="nav">${L('overview',IC.grid,'Overview')}${L('boq',IC.list,'Bill of quantities',R.active)}${L('final',IC.doc,'Final estimate')}${L('finance',IC.wallet,'Finance & budget')}${L('templates',IC.bld,'Properties',S.templates.length)}<button class="soon" data-a="soon" title="Fit-out progress — coming soon">${IC.prog}<span class="t">Fit-out progress</span><span class="cnt">Soon</span></button></nav>
- <div class="navh">Tools</div><nav class="nav"><button data-a="export" title="Export & import">${IC.dl}<span class="t">Export & import</span></button><button data-a="undo" title="Undo">${IC.undo}<span class="t">Undo</span></button></nav>
- <div class="sfoot"><div class="mini"><span id="mL">Total incl. GST</span><b id="mT">₹0</b><small id="mP"></small></div><div class="sstat" id="status"></div><div class="thrw"><span>Appearance</span>${thmHTML()}</div></div>`}
+  <div class="sfoot"><div class="mini"><span id="mL">Total incl. GST</span><b id="mT">₹0</b><small id="mP"></small></div><div class="sstat" id="status"></div></div>`}
 function bannerHTML(){const d=ls.get(':draft');if(!d||!d.data||d.at<=(S.savedAt||0)||JSON.stringify(d.data)===snap())return'';
  return `<div class="banner" id="banner"><span>Unsaved changes from ${esc(new Date(d.at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}))} are in this browser.</span><button class="btn acc" data-a="restore">Restore</button><button class="btn" data-a="discard">Discard</button></div>`}
 
