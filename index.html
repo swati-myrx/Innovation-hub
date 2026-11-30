@@ -497,6 +497,39 @@ main{padding:26px clamp(16px,3vw,40px) 120px;max-width:1360px;width:100%;margin:
 .sync{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:13px;font-weight:600;color:var(--mute)}
 .sync i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:4px;background:#9ca3af}
 .sync.live i{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.18)}.sync.view i{background:#3b82f6}
+
+.chgbar{display:none}
+.chgbar.on{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chgbar .ct{flex:1;min-width:0;font-size:13px;font-weight:700}
+.chgbar .ct small{display:block;font-weight:500;opacity:.75;font-size:12px}
+.chgbar .btn{min-height:36px;padding:6px 12px;font-size:13px}
+#chgD.on{position:sticky;top:12px;z-index:20;margin-bottom:16px;padding:12px 14px 12px 16px;border-radius:16px;background:var(--acc-soft);border:1px solid light-dark(#FED4C2,#5A2A16);box-shadow:0 10px 24px -16px rgba(0,0,0,.35)}
+#chgD .ct{color:var(--ink)}
+.mtop .chgbar.on{flex-basis:calc(100% + 24px);max-width:none;order:10;margin:0 -12px -8px;padding:8px 12px 9px;background:#2a1710;border-top:1px solid rgba(239,83,36,.35);color:#fff}
+.mtop .chgbar .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff}.mtop .chgbar .btn.acc{background:var(--acc);border-color:var(--acc)}
+.modal:has(.cmpw){width:min(900px,100%)}
+.cmpw{padding:4px 18px 22px;display:grid;gap:14px}
+.cmpp{display:flex;flex-wrap:wrap;gap:8px}
+.cmpp button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+.cmpp button i{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff}
+.cmpp button.on{border-color:var(--acc);background:var(--acc-soft)}.cmpp button.on i{background:var(--acc);border-color:var(--acc)}
+.cmpt{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.cmpt table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:420px}
+.cmpt th,.cmpt td{padding:10px 12px;border-top:1px solid var(--line);text-align:right;vertical-align:top}
+.cmpt tr:first-child th,.cmpt tr:first-child td{border-top:0}
+.cmpt thead th{background:var(--soft);font-size:13px;line-height:1.25;vertical-align:bottom}
+.cmpt thead th small{display:block;font-weight:500;color:var(--mute);font-size:11.5px;margin-top:2px}
+.cmpt th:first-child,.cmpt td:first-child{text-align:left;position:sticky;left:0;background:var(--card);font-weight:600;color:var(--mute);width:34%;min-width:130px}
+.cmpt thead th:first-child{background:var(--soft)}
+.cmpt td b{white-space:nowrap}.cmpt td.best b{color:light-dark(#0f766e,#5eead4)}
+.cmpt td.best b::after{content:" ✓";font-size:11px}
+.cmpt tr.sec td{background:var(--soft);font-size:11.5px;font-weight:800;color:var(--mute);text-transform:none;text-align:left;padding:7px 12px}
+.cmpn{font-size:12.5px;color:var(--mute)}
+@media(max-width:900px){#chgD{display:none!important}.cmpw{padding:4px 12px 18px}
+ .mtop .chgbar.on{flex-wrap:nowrap;gap:6px}.mtop .chgbar .ct small,.mtop .chgbar .hm{display:none}.mtop .chgbar .ct{font-size:13px;white-space:nowrap}
+ .mtop .chgbar .btn{min-height:34px;padding:5px 10px;font-size:12.5px;white-space:nowrap}.mtop .chgbar .btn svg{width:14px;height:14px}
+ .cmpt table{min-width:0;table-layout:fixed;font-size:12px}.cmpt th,.cmpt td{padding:8px 6px}.cmpt th:first-child,.cmpt td:first-child{width:31%;min-width:0}
+ .cmpt td b{white-space:normal;overflow-wrap:anywhere}.cmpt thead th{font-size:12px}.cmpp button{min-height:38px;font-size:12.5px;padding:5px 11px}}
 </style>
 <script id="pdflib">!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).PDFLib={})}(this,(function(t){"use strict";
 /*! *****************************************************************************
@@ -771,8 +804,8 @@ const TITLES={overview:'Overview',boq:'Bill of quantities',final:'Final estimate
 let shown={};
 function render(){closeMenu();const r=route();R=compute();shown={};
  if(r==='present'){root.innerHTML=`<div class="present"><div class="dact"><button class="btn acc" data-a="pdf">${IC.dl} Download PDF</button></div><div class="page">${docHTML()}</div></div><div class="toast" id="toast" role="status"></div>`;return}
- root.innerHTML=`<div class="app${ls.get(':mini')?' rail':''}" id="shell"><aside class="side">${sideHTML(r)}</aside><div><div class="mtop">${MARK}<span class="tt"><b class="wm2">Steer<em>X</em><i>Hub</i></b><small>${esc(activeP()?activeP().name:'Fit-out & budget')} · ${TITLES[r]}</small></span>${thmHTML()}<button class="ib" data-a="more" aria-label="More options">${IC.more}</button>${r==='boq'||r==='finance'?'<div class="live" id="live" aria-live="polite"></div>':''}</div>
- <main><div class="page" id="page">${r==='overview'?overviewHTML():r==='boq'?boqHTML():r==='final'?finalHTML():r==='finance'?financeHTML():propertiesHTML()}</div></main></div></div>${dockHTML(r)}<div class="selbar" id="selbar"></div><div class="toast" id="toast" role="status"></div>`;
+ root.innerHTML=`<div class="app${ls.get(':mini')?' rail':''}" id="shell"><aside class="side">${sideHTML(r)}</aside><div><div class="mtop">${MARK}<span class="tt"><b class="wm2">Steer<em>X</em><i>Hub</i></b><small>${esc(activeP()?activeP().name:'Fit-out & budget')} · ${TITLES[r]}</small></span>${thmHTML()}<button class="ib" data-a="more" aria-label="More options">${IC.more}</button>${r==='boq'||r==='finance'?'<div class="live" id="live" aria-live="polite"></div>'+chgHTML('chgM'):''}</div>
+ <main><div class="page" id="page">${r==='boq'||r==='finance'?chgHTML('chgD'):''}${r==='overview'?overviewHTML():r==='boq'?boqHTML():r==='final'?finalHTML():r==='finance'?financeHTML():propertiesHTML()}</div></main></div></div>${dockHTML(r)}<div class="selbar" id="selbar"></div><div class="toast" id="toast" role="status"></div>`;
  refresh();fresh.clear();selbar();if(r==='boq')filter();teamStatus();if(r==='templates')loadVersions()}
 function dockHTML(r){const D=(k,ic,t)=>`<a href="#${k}"${r===k?' class="on" aria-current="page"':''}>${ic}<span>${t}</span></a>`;return `<nav class="dock" aria-label="Main">${D('overview',IC.home,'Home')}${D('boq',IC.list,'BOQ')}<a href="#finance" class="mid${r==='finance'?' on':''}"${r==='finance'?' aria-current="page"':''}><span class="orb">${IC.wallet}</span><span>Finance & budget</span></a>${D('final',IC.doc,'Final')}<a href="#templates" class="tpl${r==='templates'?' on':''}"${r==='templates'?' aria-current="page"':''}>${IC.bld}<span>Properties</span></a></nav>`}
 function moreSheet(){modal(`<header><h2>More</h2><button class="ib" data-close aria-label="Close">${IC.x}</button></header><div class="more"><button data-m="export">${IC.dl}Export, share & import</button><button data-m="undo">${IC.undo}Undo last change</button><button data-m="soon">${IC.prog}Fit-out progress<small>Soon</small></button></div>`,(s,close)=>{s.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;close();if(m==='templates')location.hash='templates';if(m==='present')location.hash='present';if(m==='export')exportModal();if(m==='undo')undo();if(m==='soon')soonToast()})})}
@@ -789,20 +822,20 @@ const pLoc=t=>t?(t.loc!=null?t.loc:((t.data&&t.data.meta&&(t.data.meta.building|
 function syncActive(){const t=activeP();if(!t)return;t.data=JSON.parse(snap());const r=R||compute();t.total=r.total;t.works=r.works;t.at=Date.now()}
 function propStats(t){const keep={meta:S.meta,vars:S.vars,comm:S.comm,cats:S.cats,fin:S.fin},kR=R;let o=null;
  try{Object.assign(S,JSON.parse(JSON.stringify(t.data)));migrate();R=compute();const F=fcompute(),A=F.area||1;
-  o={total:R.total,works:R.works,psf:R.psf,rent:+S.fin.rent||0,area:F.area,out1:F.out1,rentM:F.rentM,fitM:F.fitM,opexM:F.opexM,rev1:F.rev1,prof1:F.prof1,seats:F.seats,fitOn:S.fin.fitOn,fitRate:+S.fin.fitRate||0,pay:F.pay}}
+  o={total:R.total,works:R.works,psf:R.psf,rent:+S.fin.rent||0,area:F.area,out1:F.out1,rentM:F.rentM,fitM:F.fitM,opexM:F.opexM,rev1:F.rev1,prof1:F.prof1,seats:F.seats,fitOn:S.fin.fitOn,fitRate:+S.fin.fitRate||0,pay:F.pay,dep:F.dep,beOcc:F.beOcc,totProfit:F.T.profit,N:F.N,seatPrice:+S.fin.seatPrice||0,occ:+S.fin.occ||0}}
  catch(e){o=null}
  Object.assign(S,keep);R=kR;return o}
 function openProp(id,to){const t=S.templates.find(x=>x.id===id);if(!t)return;syncActive();S.activeProp=id;
  Object.assign(S,JSON.parse(JSON.stringify({meta:t.data.meta,vars:t.data.vars,comm:t.data.comm,cats:t.data.cats,fin:t.data.fin})));migrate();last=snap();hist=[];sel.clear();
- draftLater();toast(`Opened “${t.name}”`);const dest=to||'finance';if(route()===dest)render();else location.hash=dest}
+ setBase();draftLater();toast(`Opened “${t.name}”`);const dest=to||'finance';if(route()===dest)render();else location.hash=dest}
 function propForm(t,cb){modal(`<header><h2>${t?'Edit property':'New property'}</h2><button class="ib" data-close aria-label="Close">${IC.x}</button></header>
  <form class="pform" id="pfm"><label>Property name<input name="n" required value="${esc(t?t.name:'')}" placeholder="e.g. SAS i-Tower A · Level 36"></label><label>Location<input name="l" value="${esc(t?pLoc(t):'')}" placeholder="e.g. Financial District, Hyderabad"></label>
  <button class="btn acc" type="submit" style="min-height:48px">${t?'Save changes':'Create property'}</button></form>`,(s,close)=>{$('#pfm',s).addEventListener('submit',e=>{e.preventDefault();const n=e.target.n.value.trim();if(!n)return;close();cb(n,e.target.l.value.trim())});setTimeout(()=>$('#pfm input',s)?.focus(),50)})}
-function liveUpd(F){const e=$('#live');if(!e)return;const r=route();
+function liveUpd(F){chgUpd();const e=$('#live');if(!e)return;const r=route();
  if(r==='finance'){F=F||fcompute();e.innerHTML=`<span><small>Monthly outgo</small><b>${esc(short(F.out1))}</b></span><hr><span><small>Seat income</small><b>${esc(short(F.rev1))}</b></span><hr><span><small>${F.prof1<0?'Loss':'Profit'} / month</small><b class="${F.prof1<0?'neg':'pos'}">${esc(short(F.prof1))}</b></span>`}
  else{const x=R||compute();e.innerHTML=`<span><small>${S.comm.gOn?'Total incl. GST':'Total (GST extra)'}</small><b>${esc(short(x.total))}</b></span><hr><span><small>Fit-out rate</small><b>${esc(inr(x.psf))} / sq ft</b></span>`}}
 function propertiesHTML(){const act=S.activeProp;
- return `<div class="ph"><div><h1>Properties</h1><p>Each property keeps its own estimate and budget. Tap one to open its finance & budget — changes save to it automatically.</p><div class="sync" id="sync"></div></div></div>
+ return `<div class="ph"><div><h1>Properties</h1><p>Each property keeps its own estimate and budget. Tap one to open its finance & budget — changes save to it automatically.</p><div class="sync" id="sync"></div></div>${S.templates.length>1?`<div class="inl"><button class="btn pri" data-a="compare">${IC.layers} Compare properties</button></div>`:''}</div>
  <div class="pg">${S.templates.map((t,i)=>{const st=propStats(t);const on=t.id===act,loc=pLoc(t);
   return `<section class="card pc${on?' on':''}" style="--i:${i}" data-p="open" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="Open ${esc(t.name)}">
   <div class="pt"><div class="pi">${IC.bld}</div><div class="pn"><b>${esc(t.name)}</b><small>${loc?esc(loc):'Add a location'}</small></div>${on?'<span class="badge">Open now</span>':''}<button class="ib" data-p="menu" data-id="${esc(t.id)}" aria-label="Property options">${IC.more}</button></div>
@@ -831,7 +864,7 @@ function teamStatus(){const e=$('#sync');if(e){if(!teamDB){e.className='sync';e.
  else if(teamEdit){e.className='sync live';e.innerHTML=`<i></i><span>Team sync on — what you change here reaches everyone who opens the link${teamAt?' · last published '+esc(new Date(teamAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})):''}.</span>`}
  else{e.className='sync view';e.innerHTML=`<i></i><span>Team numbers${teamAt?' from '+esc(new Date(teamAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})):''}. Your edits stay on this device and are replaced when the team publishes an update.</span>`}}
  const st=$('#status');if(st&&teamDB)st.textContent=teamEdit?'Team sync on · changes publish automatically':'Team view · edits stay on this device'}
-function teamAdopt(v){let d=null;try{d=JSON.parse(v.data)}catch(e){return}if(!d||!Array.isArray(d.templates)||!d.templates.length)return;
+function teamAdopt(v){setTimeout(setBase,0);let d=null;try{d=JSON.parse(v.data)}catch(e){return}if(!d||!Array.isArray(d.templates)||!d.templates.length)return;
  const at=+v.updatedAt||0;teamAt=at;S.teamAt=at;S.templates=d.templates;
  if(!S.templates.some(t=>t.id===S.activeProp))S.activeProp=(S.templates.find(t=>t.id===d.activeProp)||S.templates[0]).id;
  const t=activeP();Object.assign(S,JSON.parse(JSON.stringify({meta:t.data.meta,vars:t.data.vars,comm:t.data.comm,cats:t.data.cats,fin:t.data.fin})));migrate();
@@ -846,6 +879,42 @@ Promise.all([capRaw('db'),capRaw('user')]).then(async([d,u])=>{if(!d)return;team
  let got=false;const to=setTimeout(()=>{if(!got)toast('Team numbers can’t be reached yet — showing the copy on this device')},10000);
  d.doc('team/state').onSnapshot(ds=>{got=true;clearTimeout(to);if(!ds.exists){if(teamEdit)teamPush();teamStatus();return}const v=ds.data()||{};if((+v.updatedAt||0)>teamAt)teamAdopt(v);teamStatus()},
   ()=>{got=true;clearTimeout(to);teamStatus()});teamStatus()});
+
+
+/* ---------- v6: save-as-new + compare ---------- */
+let propBase=null;
+function setBase(){const t=activeP();propBase=t?{id:t.id,snap:snap()}:null;chgUpd()}
+const changedP=()=>!!(propBase&&propBase.id===S.activeProp&&snap()!==propBase.snap);
+function chgHTML(id){const t=activeP();return `<div class="chgbar" id="${id}" role="status"><div class="ct">Numbers changed<small>Save as a new property to compare with ${esc(t?t.name:'this one')}</small></div><button class="btn" data-a="chgKeep">Keep here</button><button class="btn acc" data-a="chgNew">${IC.plus} Save as new<span class="hm"> property</span></button></div>`}
+function chgUpd(){const on=changedP()&&(route()==='finance'||route()==='boq');$$('.chgbar').forEach(e=>e.classList.toggle('on',on))}
+function saveAsNew(){const old=activeP();if(!old)return;
+ modal(`<header><h2>Save as a new property</h2><button class="ib" data-close aria-label="Close">${IC.x}</button></header>
+ <form class="pform" id="snf"><p style="margin:0;color:var(--mute);font-size:14px">Your changed numbers become a new property. “${esc(old.name)}” goes back to how it was, so you can compare the two.</p>
+ <label>Property name<input name="n" required value="${esc(old.name)} — option ${S.templates.length+1}"></label><label>Location<input name="l" value="${esc(pLoc(old))}" placeholder="e.g. Financial District, Hyderabad"></label>
+ <button class="btn acc" type="submit" style="min-height:48px">${IC.plus} Add property</button></form>`,(sd,close)=>{const f=$('#snf',sd);setTimeout(()=>{f.n.focus();f.n.select()},60);
+  f.addEventListener('submit',e=>{e.preventDefault();const n=f.n.value.trim();if(!n)return;close();
+   const cur=JSON.parse(snap());if(propBase&&propBase.id===old.id){old.data=JSON.parse(propBase.snap);old.at=Date.now()}
+   const t={id:uid(),name:n,loc:f.l.value.trim(),at:Date.now(),total:0,works:0,data:cur};S.templates.push(t);S.activeProp=t.id;setBase();hist=[];draftLater();render();
+   toast(`Saved “${n}” · “${old.name}” kept its numbers`,'Compare',()=>openCompare([old.id,t.id]))})})}
+function openCompare(pre){if(S.templates.length<2){toast('Add a second property to compare — change some numbers and tap Save as new property');return}
+ syncActive();const sel=[];(pre&&pre.length?pre:[S.activeProp,...S.templates.map(t=>t.id)]).forEach(id=>{if(sel.length<3&&!sel.includes(id)&&S.templates.some(t=>t.id===id))sel.push(id)});
+ while(sel.length<2){const t=S.templates.find(t=>!sel.includes(t.id));if(!t)break;sel.push(t.id)}
+ modal(`<header><h2>Compare properties</h2><button class="ib" data-close aria-label="Close">${IC.x}</button></header><div class="cmpw"><div class="cmpp" id="cmpp" role="group" aria-label="Properties to compare"></div><div class="cmpt" id="cmpt"></div><div class="cmpn">Pick 2 or 3 properties. ✓ marks the better figure in each row. Month figures are for year 1.</div></div>`,(sd,close)=>{
+  const draw=()=>{$('#cmpp',sd).innerHTML=S.templates.map(t=>`<button data-cp="${esc(t.id)}" class="${sel.includes(t.id)?'on':''}" aria-pressed="${sel.includes(t.id)}"><i>${sel.includes(t.id)?'✓':''}</i>${esc(t.name)}</button>`).join('');
+   const P=sel.map(id=>{const t=S.templates.find(x=>x.id===id);return {t,st:propStats(t)}}).filter(x=>x.st);
+   const mon=v=>v==null?'Not in tenure':v+' months',pct=v=>v==null?'—':v>100?'Not reached':Math.round(v)+'%';
+   const rows=[['Interior',null],['Interior estimate',x=>x.total,short,'low'],['Fit-out rate',x=>x.psf,v=>inr(v)+' / sq ft','low'],['Chargeable area',x=>x.area,v=>num(v)+' sq ft',null],
+    ['Every month · year 1',null],['Lease rate',x=>x.rent,v=>inr(v)+' / sq ft','low'],['Lease rent',x=>x.rentM,short,'low'],['Fit-out rent',x=>x.fitOn?x.fitM:0,v=>v?short(v):'Paid upfront','low'],['Running costs',x=>x.opexM,short,'low'],['Monthly outgo',x=>x.out1,short,'low'],['Seat income',x=>x.rev1,short,'high'],['Profit / month',x=>x.prof1,short,'high'],
+    ['Over the stay',null],['Deposit',x=>x.dep,short,'low'],['Break-even occupancy',x=>x.beOcc==null?null:x.beOcc,pct,'low'],['Pays back in',x=>x.pay,mon,'low'],['Profit over tenure',x=>x.totProfit,short,'high']];
+   const head=`<thead><tr><th></th>${P.map(x=>`<th>${esc(x.t.name)}<small>${esc(pLoc(x.t)||'')}</small></th>`).join('')}</tr></thead>`;
+   const body=rows.map(r=>{if(!r[1])return `<tr class="sec"><td colspan="${P.length+1}">${esc(r[0])}</td></tr>`;const vals=P.map(x=>r[1](x.st));
+    let best=null;if(r[3]&&P.length>1){const nums=vals.filter(v=>v!=null&&isFinite(v));if(nums.length>1&&new Set(nums.map(v=>Math.round(v))).size>1)best=r[3]==='low'?Math.min(...nums):Math.max(...nums)}
+    return `<tr><td>${esc(r[0])}</td>${vals.map(v=>`<td class="${best!=null&&v===best?'best':''}"><b>${esc(r[2](v))}</b></td>`).join('')}</tr>`}).join('');
+   $('#cmpt',sd).innerHTML=`<table>${head}<tbody>${body}</tbody></table>`};
+  sd.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const id=b.dataset.cp,i=sel.indexOf(id);
+   if(i>=0){if(sel.length<=2){toast('Keep at least 2 to compare');return}sel.splice(i,1)}else{if(sel.length>=3){toast('Compare up to 3 at a time — untick one first');return}sel.push(id)}draw()});
+  draw()})}
+setBase();
 
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 function soonToast(){toast('Fit-out progress is coming soon — site updates, drawings and BOQ tracking in one place')}
@@ -1152,6 +1221,9 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,row=b.closest('.row'),ce=b.closest('[data-cat]'),cat=ce&&S.cats.find(c=>c.id===ce.dataset.cat);
  if(a==='nav'){$('#shell').classList.toggle('nav');return}
  if(a==='more'){moreSheet();return}
+ if(a==='chgNew'){saveAsNew();return}
+ if(a==='chgKeep'){setBase();toast('Kept in this property');return}
+ if(a==='compare'){openCompare();return}
  if(a==='theme'){ls.set(':theme',b.dataset.v);applyTheme(b.dataset.v);$$('[data-a="theme"]').forEach(x=>{const on=x.dataset.v===b.dataset.v;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});return}
  if(a==='soon'){soonToast();return}
  if(a==='mini'){const sh=$('#shell');sh.classList.toggle('rail');ls.set(':mini',sh.classList.contains('rail'));return}
@@ -1214,8 +1286,8 @@ root.addEventListener('mouseover',e=>{const t=e.target.closest('#dn circle,#lg [
 root.addEventListener('mouseout',e=>{const t=e.target.closest('#dn circle,#lg [data-go],#tl [data-go]');if(t&&!t.contains(e.relatedTarget))hl(null)});
 root.addEventListener('keydown',e=>{const wk=e.target.closest&&e.target.closest('[data-wk]');if(wk&&(e.key==='Enter'||e.key===' ')){e.preventDefault();wk.click()}});
 root.addEventListener('click',e=>{const pb=e.target.closest('[data-p]');if(!pb)return;const id=pb.dataset.id,t=S.templates.find(x=>x.id===id);if(!t)return;
- if(pb.dataset.p==='menu'){e.stopPropagation();openMenu(pb,`<button data-m="open">${IC.arr} Open finance & budget</button><button data-m="boq">${IC.list} Open bill of quantities</button><button data-m="edit">${IC.bld} Rename · location</button><button data-m="dup">${IC.copy} Duplicate</button>${STDP?`<button data-m="std">${IC.undo} Reset numbers to Standard Estimation</button>`:''}<p></p><button class="dz" data-m="del">${IC.trash} Delete property</button>`,ds=>{const m=ds.m;
-   if(m==='open')openProp(id,'finance');if(m==='boq')openProp(id,'boq');
+ if(pb.dataset.p==='menu'){e.stopPropagation();openMenu(pb,`<button data-m="open">${IC.arr} Open finance & budget</button><button data-m="boq">${IC.list} Open bill of quantities</button><button data-m="edit">${IC.bld} Rename · location</button><button data-m="cmp">${IC.layers} Compare with others</button><button data-m="dup">${IC.copy} Duplicate</button>${STDP?`<button data-m="std">${IC.undo} Reset numbers to Standard Estimation</button>`:''}<p></p><button class="dz" data-m="del">${IC.trash} Delete property</button>`,ds=>{const m=ds.m;
+   if(m==='open')openProp(id,'finance');if(m==='cmp')openCompare([id]);if(m==='boq')openProp(id,'boq');
    if(m==='edit')propForm(t,(n,l)=>{t.name=n;t.loc=l;draftLater();render();toast('Property updated')});
    if(m==='dup'){if(id===S.activeProp)syncActive();const c=JSON.parse(JSON.stringify(t));c.id=uid();c.name=t.name+' (copy)';c.at=Date.now();S.templates.splice(S.templates.indexOf(t)+1,0,c);draftLater();render();toast(`Duplicated “${t.name}”`)}
    if(m==='std'){t.data=JSON.parse(JSON.stringify(STDP));t.at=Date.now();if(id===S.activeProp){Object.assign(S,JSON.parse(JSON.stringify(STDP)));migrate();last=snap();hist=[]}draftLater();render();toast(`“${t.name}” reset to Standard Estimation`)}
