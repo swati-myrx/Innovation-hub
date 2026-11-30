@@ -766,7 +766,7 @@ function compute(){
 /* ---------- render ---------- */
 const root=$('#root');
 const ROUTES=['overview','boq','final','finance','templates','present'];
-const route=()=>{const h=location.hash.slice(1);if(h==='client')return'present';if(h==='properties')return'templates';return ROUTES.includes(h)?h:'overview'};
+const route=()=>{const h=location.hash.slice(1);if(h==='client')return'present';if(h==='properties')return'templates';if(h==='present'||h==='client')return'final';return ROUTES.includes(h)?h:'overview'};
 const TITLES={overview:'Overview',boq:'Bill of quantities',final:'Final estimate',finance:'Finance & budget',templates:'Properties'};
 let shown={};
 function render(){closeMenu();const r=route();R=compute();shown={};
@@ -775,7 +775,7 @@ function render(){closeMenu();const r=route();R=compute();shown={};
  <main><div class="page" id="page">${r==='overview'?overviewHTML():r==='boq'?boqHTML():r==='final'?finalHTML():r==='finance'?financeHTML():propertiesHTML()}</div></main></div></div>${dockHTML(r)}<div class="selbar" id="selbar"></div><div class="toast" id="toast" role="status"></div>`;
  refresh();fresh.clear();selbar();if(r==='boq')filter();teamStatus();if(r==='templates')loadVersions()}
 function dockHTML(r){const D=(k,ic,t)=>`<a href="#${k}"${r===k?' class="on" aria-current="page"':''}>${ic}<span>${t}</span></a>`;return `<nav class="dock" aria-label="Main">${D('overview',IC.home,'Home')}${D('boq',IC.list,'BOQ')}<a href="#finance" class="mid${r==='finance'?' on':''}"${r==='finance'?' aria-current="page"':''}><span class="orb">${IC.wallet}</span><span>Finance & budget</span></a>${D('final',IC.doc,'Final')}<a href="#templates" class="tpl${r==='templates'?' on':''}"${r==='templates'?' aria-current="page"':''}>${IC.bld}<span>Properties</span></a></nav>`}
-function moreSheet(){modal(`<header><h2>More</h2><button class="ib" data-close aria-label="Close">${IC.x}</button></header><div class="more"><button data-m="export">${IC.dl}Export, share & import</button><button data-m="undo">${IC.undo}Undo last change</button><button data-m="present">${IC.pres}Client view</button><button data-m="soon">${IC.prog}Fit-out progress<small>Soon</small></button></div>`,(s,close)=>{s.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;close();if(m==='templates')location.hash='templates';if(m==='present')location.hash='present';if(m==='export')exportModal();if(m==='undo')undo();if(m==='soon')soonToast()})})}
+function moreSheet(){modal(`<header><h2>More</h2><button class="ib" data-close aria-label="Close">${IC.x}</button></header><div class="more"><button data-m="export">${IC.dl}Export, share & import</button><button data-m="undo">${IC.undo}Undo last change</button><button data-m="soon">${IC.prog}Fit-out progress<small>Soon</small></button></div>`,(s,close)=>{s.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;close();if(m==='templates')location.hash='templates';if(m==='present')location.hash='present';if(m==='export')exportModal();if(m==='undo')undo();if(m==='soon')soonToast()})})}
 
 /* ---------- v3 helpers: properties + live pill ---------- */
 const STDP=(()=>{try{return JSON.parse(document.getElementById('stdtpl').textContent)}catch(e){return null}})();
@@ -992,7 +992,7 @@ function templatesHTML(){
  <section class="card" id="vers" style="--i:3"><p class="empty">Loading…</p></section>`}
 function baseTotal(){const keep=S;S=Object.assign(BASE(),{templates:[]});migrate();const t=compute().total;S=keep;return t}
 
-function finalHTML(){return `<div class="dact">${dmodeHTML()}<button class="btn" data-a="export">${IC.dl} Export</button><button class="btn acc" data-a="pdf">${IC.dl} Download PDF</button><a class="btn pri" href="#present">${IC.play} Present</a></div>${docHTML()}`}
+function finalHTML(){return `<div class="dact">${dmodeHTML()}<button class="btn" data-a="export">${IC.dl} Export</button><button class="btn acc" data-a="pdf">${IC.dl} Download PDF</button></div>${docHTML()}`}
 function docHTML(){const V=R.V,m=S.meta,area=V.sbu||1,works=R.works||1;
  const cats=S.cats.filter(c=>!c.hidden&&c.items.some(i=>R.items[i.id].on)),mx=Math.max(1,...cats.map(c=>R.cats[c.id].tot));
  const anyAllow=cats.some(c=>c.items.some(i=>R.items[i.id].on&&i.rs==='allow'));
